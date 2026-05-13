@@ -1,0 +1,259 @@
+schema: '2.0'
+stages:
+  train_base:
+    cmd: python -m src.mlops_pipeline --config params.yaml train --phase base
+    deps:
+    - path: ai-vs-human-generated-dataset-hw/Train_1
+      hash: md5
+      md5: be4fba47d09ac1e4ff93610c7ce22370.dir
+      size: 577186450
+      nfiles: 9994
+    - path: params.yaml
+      hash: md5
+      md5: 9c5c80fae1ccbd63cb1fbda9848b5d21
+      size: 1655
+      isexec: true
+    - path: src/mlops_pipeline.py
+      hash: md5
+      md5: 68111c1a45d5150ed0383a31a3b0e2b0
+      size: 12466
+      isexec: true
+    outs:
+    - path: metrics/base_history.csv
+      hash: md5
+      md5: 99b6118dcc5342e12f973d924a3a7bf5
+      size: 1080
+      isexec: true
+    - path: metrics/base_train.json
+      hash: md5
+      md5: 5cea8f5ba6bbdb868d6922c31187fc59
+      size: 326
+      isexec: true
+    - path: models/resnet18_baseline.pt
+      hash: md5
+      md5: ee216e23377dca1b2537f5d5436a7d81
+      size: 44793483
+      isexec: true
+  eval_base:
+    cmd: python -m src.mlops_pipeline --config params.yaml evaluate --phase base
+    deps:
+    - path: ai-vs-human-generated-dataset-hw/Test_1
+      hash: md5
+      md5: 62c3780e5c19bc53638a42e202acda77.dir
+      size: 229951307
+      nfiles: 3998
+    - path: models/resnet18_baseline.pt
+      hash: md5
+      md5: ee216e23377dca1b2537f5d5436a7d81
+      size: 44793483
+      isexec: true
+    - path: params.yaml
+      hash: md5
+      md5: 9c5c80fae1ccbd63cb1fbda9848b5d21
+      size: 1655
+      isexec: true
+    - path: src/mlops_pipeline.py
+      hash: md5
+      md5: 9d7b5cec17f7a0b9d71751f3f95db278
+      size: 12897
+      isexec: true
+    outs:
+    - path: metrics/base_test.json
+      hash: md5
+      md5: fa8f9deae20b2c1d8e52297c1b1fb576
+      size: 239
+      isexec: true
+  upload_base:
+    cmd: python -m src.mlops_pipeline --config params.yaml upload --phase base 
+      --metadata-path metrics/s3_base_upload.json
+    deps:
+    - path: models/resnet18_baseline.pt
+      hash: md5
+      md5: ee216e23377dca1b2537f5d5436a7d81
+      size: 44793483
+      isexec: true
+    - path: params.yaml
+      hash: md5
+      md5: 9c5c80fae1ccbd63cb1fbda9848b5d21
+      size: 1655
+      isexec: true
+    - path: src/mlops_pipeline.py
+      hash: md5
+      md5: 9d7b5cec17f7a0b9d71751f3f95db278
+      size: 12897
+      isexec: true
+    outs:
+    - path: metrics/s3_base_upload.json
+      hash: md5
+      md5: 6339bd848e51e1c4c99698d75986f461
+      size: 187
+      isexec: true
+  download_base_for_finetune:
+    cmd: python -m src.mlops_pipeline --config params.yaml download --phase base
+      --output models/from_s3/resnet18_baseline.pt
+    deps:
+    - path: metrics/s3_base_upload.json
+      hash: md5
+      md5: 6339bd848e51e1c4c99698d75986f461
+      size: 187
+      isexec: true
+    - path: params.yaml
+      hash: md5
+      md5: 9c5c80fae1ccbd63cb1fbda9848b5d21
+      size: 1655
+      isexec: true
+    - path: src/mlops_pipeline.py
+      hash: md5
+      md5: 9d7b5cec17f7a0b9d71751f3f95db278
+      size: 12897
+      isexec: true
+    outs:
+    - path: models/from_s3/resnet18_baseline.pt
+      hash: md5
+      md5: ee216e23377dca1b2537f5d5436a7d81
+      size: 44793483
+      isexec: true
+  finetune:
+    cmd: python -m src.mlops_pipeline --config params.yaml train --phase 
+      finetune --checkpoint models/from_s3/resnet18_baseline.pt
+    deps:
+    - path: ai-vs-human-generated-dataset-hw/Train_2
+      hash: md5
+      md5: cd8edb58d893e35241fdf8fbf6049229.dir
+      size: 229344118
+      nfiles: 3998
+    - path: models/from_s3/resnet18_baseline.pt
+      hash: md5
+      md5: ee216e23377dca1b2537f5d5436a7d81
+      size: 44793483
+      isexec: true
+    - path: params.yaml
+      hash: md5
+      md5: 9c5c80fae1ccbd63cb1fbda9848b5d21
+      size: 1655
+      isexec: true
+    - path: src/mlops_pipeline.py
+      hash: md5
+      md5: 9d7b5cec17f7a0b9d71751f3f95db278
+      size: 12897
+      isexec: true
+    outs:
+    - path: metrics/finetune_history.csv
+      hash: md5
+      md5: ac8e639472218584f5acecf0c29ed2d8
+      size: 570
+      isexec: true
+    - path: metrics/finetune_train.json
+      hash: md5
+      md5: 957767faf1d35dfc30ce6d56e39e692e
+      size: 360
+      isexec: true
+    - path: models/resnet18_finetuned.pt
+      hash: md5
+      md5: 86c80ddb69992ed24a60d2ef810075fc
+      size: 44793675
+      isexec: true
+  eval_finetuned:
+    cmd: python -m src.mlops_pipeline --config params.yaml evaluate --phase 
+      finetune
+    deps:
+    - path: ai-vs-human-generated-dataset-hw/Test_2
+      hash: md5
+      md5: be5492c21e2dec84056e1599a807ccd1.dir
+      size: 114391042
+      nfiles: 2001
+    - path: models/resnet18_finetuned.pt
+      hash: md5
+      md5: 86c80ddb69992ed24a60d2ef810075fc
+      size: 44793675
+      isexec: true
+    - path: params.yaml
+      hash: md5
+      md5: 9c5c80fae1ccbd63cb1fbda9848b5d21
+      size: 1655
+      isexec: true
+    - path: src/mlops_pipeline.py
+      hash: md5
+      md5: 9d7b5cec17f7a0b9d71751f3f95db278
+      size: 12897
+      isexec: true
+    outs:
+    - path: metrics/finetune_test.json
+      hash: md5
+      md5: 930cd9f44d0b2d490eb520b79caad9b4
+      size: 230
+      isexec: true
+  upload_finetuned:
+    cmd: python -m src.mlops_pipeline --config params.yaml upload --phase 
+      finetune --metadata-path metrics/s3_finetune_upload.json
+    deps:
+    - path: models/resnet18_finetuned.pt
+      hash: md5
+      md5: 86c80ddb69992ed24a60d2ef810075fc
+      size: 44793675
+      isexec: true
+    - path: params.yaml
+      hash: md5
+      md5: 9c5c80fae1ccbd63cb1fbda9848b5d21
+      size: 1655
+      isexec: true
+    - path: src/mlops_pipeline.py
+      hash: md5
+      md5: 9d7b5cec17f7a0b9d71751f3f95db278
+      size: 12897
+      isexec: true
+    outs:
+    - path: metrics/s3_finetune_upload.json
+      hash: md5
+      md5: c35ef14b7076bc99da13f900be15e98a
+      size: 190
+      isexec: true
+  compare_models:
+    cmd: python -m src.mlops_pipeline --config params.yaml compare
+    deps:
+    - path: metrics/base_test.json
+      hash: md5
+      md5: fa8f9deae20b2c1d8e52297c1b1fb576
+      size: 239
+      isexec: true
+    - path: metrics/base_train.json
+      hash: md5
+      md5: 5cea8f5ba6bbdb868d6922c31187fc59
+      size: 326
+      isexec: true
+    - path: metrics/finetune_test.json
+      hash: md5
+      md5: 930cd9f44d0b2d490eb520b79caad9b4
+      size: 230
+      isexec: true
+    - path: metrics/finetune_train.json
+      hash: md5
+      md5: 957767faf1d35dfc30ce6d56e39e692e
+      size: 360
+      isexec: true
+    - path: metrics/s3_base_upload.json
+      hash: md5
+      md5: 6339bd848e51e1c4c99698d75986f461
+      size: 187
+      isexec: true
+    - path: metrics/s3_finetune_upload.json
+      hash: md5
+      md5: c35ef14b7076bc99da13f900be15e98a
+      size: 190
+      isexec: true
+    - path: params.yaml
+      hash: md5
+      md5: 9c5c80fae1ccbd63cb1fbda9848b5d21
+      size: 1655
+      isexec: true
+    - path: src/mlops_pipeline.py
+      hash: md5
+      md5: 9d7b5cec17f7a0b9d71751f3f95db278
+      size: 12897
+      isexec: true
+    outs:
+    - path: metrics/comparison.json
+      hash: md5
+      md5: b98f1fa58ee68b5254a53e2b92fd67ba
+      size: 1775
+      isexec: true

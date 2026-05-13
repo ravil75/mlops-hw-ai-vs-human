@@ -1,0 +1,13 @@
+torch
+torchvision
+pandas
+numpy
+pillow
+scikit-learn
+tqdm
+matplotlib
+tensorboard
+boto3
+PyYAML
+dvc
+dvc-s3

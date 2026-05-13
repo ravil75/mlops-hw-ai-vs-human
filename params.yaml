@@ -1,0 +1,74 @@
+project:
+  seed: 42
+  device: auto
+  num_workers: 0
+  log_dir: logs/tensorboard
+
+data:
+  root: ai-vs-human-generated-dataset-hw
+  file_column: file_name
+  label_column: label
+  datasets:
+    train_1:
+      csv: Train_1/train.csv
+      images: Train_1
+    test_1:
+      csv: Test_1/test.csv
+      images: Test_1
+    train_2:
+      csv: Train_2/train.csv
+      images: Train_2
+    test_2:
+      csv: Test_2/test.csv
+      images: Test_2
+
+model:
+  num_classes: 2
+  pretrained: true
+  allow_random_init_on_weight_download_error: true
+
+training:
+  base:
+    train_dataset: train_1
+    test_dataset: test_1
+    epochs: 10
+    batch_size: 32
+    learning_rate: 0.001
+    weight_decay: 0.0
+    step_size: 5
+    gamma: 0.1
+    amp: true
+    model_path: models/resnet18_baseline.pt
+    train_metrics_path: metrics/base_train.json
+    test_metrics_path: metrics/base_test.json
+    history_path: metrics/base_history.csv
+    run_name: base
+  finetune:
+    train_dataset: train_2
+    test_dataset: test_2
+    epochs: 5
+    batch_size: 32
+    learning_rate: 0.0001
+    weight_decay: 0.0
+    step_size: 3
+    gamma: 0.1
+    amp: true
+    model_path: models/resnet18_finetuned.pt
+    train_metrics_path: metrics/finetune_train.json
+    test_metrics_path: metrics/finetune_test.json
+    history_path: metrics/finetune_history.csv
+    run_name: finetune
+
+s3:
+  enabled: true
+  endpoint_url: http://localhost:9000
+  bucket: ai-vs-human-models
+  access_key_id: minioadmin
+  secret_access_key: minioadmin
+  region_name: us-east-1
+  artifacts:
+    base: models/resnet18_baseline.pt
+    finetune: models/resnet18_finetuned.pt
+
+comparison:
+  output_path: metrics/comparison.json

@@ -1,0 +1,6 @@
+{
+  "bucket": "ai-vs-human-models",
+  "key": "models/resnet18_finetuned.pt",
+  "uri": "s3://ai-vs-human-models/models/resnet18_finetuned.pt",
+  "local_path": "models/resnet18_finetuned.pt"
+}

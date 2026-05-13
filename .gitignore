@@ -1,0 +1,11 @@
+.venv/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+
+ai-vs-human-generated-dataset-hw/
+
+
+models/
+*.pt
+*.pth

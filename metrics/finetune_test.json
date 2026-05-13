@@ -1,0 +1,11 @@
+{
+  "phase": "finetune",
+  "split": "test",
+  "samples": 2000,
+  "device": "cuda",
+  "loss": 0.06797420951724052,
+  "accuracy": 0.978,
+  "f1": 0.9778449144008057,
+  "precision": 0.9798183652875883,
+  "recall": 0.9758793969849247
+}

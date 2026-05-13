@@ -1,0 +1,95 @@
+stages:
+  train_base:
+    cmd: python -m src.mlops_pipeline --config params.yaml train --phase base
+    deps:
+      - src/mlops_pipeline.py
+      - params.yaml
+      - ai-vs-human-generated-dataset-hw/Train_1
+    outs:
+      - models/resnet18_baseline.pt
+      - metrics/base_history.csv:
+          cache: false
+    metrics:
+      - metrics/base_train.json:
+          cache: false
+
+  eval_base:
+    cmd: python -m src.mlops_pipeline --config params.yaml evaluate --phase base
+    deps:
+      - src/mlops_pipeline.py
+      - params.yaml
+      - models/resnet18_baseline.pt
+      - ai-vs-human-generated-dataset-hw/Test_1
+    metrics:
+      - metrics/base_test.json:
+          cache: false
+
+  upload_base:
+    cmd: python -m src.mlops_pipeline --config params.yaml upload --phase base --metadata-path metrics/s3_base_upload.json
+    deps:
+      - src/mlops_pipeline.py
+      - params.yaml
+      - models/resnet18_baseline.pt
+    outs:
+      - metrics/s3_base_upload.json:
+          cache: false
+
+  download_base_for_finetune:
+    cmd: python -m src.mlops_pipeline --config params.yaml download --phase base --output models/from_s3/resnet18_baseline.pt
+    deps:
+      - src/mlops_pipeline.py
+      - params.yaml
+      - metrics/s3_base_upload.json
+    outs:
+      - models/from_s3/resnet18_baseline.pt
+
+  finetune:
+    cmd: python -m src.mlops_pipeline --config params.yaml train --phase finetune --checkpoint models/from_s3/resnet18_baseline.pt
+    deps:
+      - src/mlops_pipeline.py
+      - params.yaml
+      - models/from_s3/resnet18_baseline.pt
+      - ai-vs-human-generated-dataset-hw/Train_2
+    outs:
+      - models/resnet18_finetuned.pt
+      - metrics/finetune_history.csv:
+          cache: false
+    metrics:
+      - metrics/finetune_train.json:
+          cache: false
+
+  eval_finetuned:
+    cmd: python -m src.mlops_pipeline --config params.yaml evaluate --phase finetune
+    deps:
+      - src/mlops_pipeline.py
+      - params.yaml
+      - models/resnet18_finetuned.pt
+      - ai-vs-human-generated-dataset-hw/Test_2
+    metrics:
+      - metrics/finetune_test.json:
+          cache: false
+
+  upload_finetuned:
+    cmd: python -m src.mlops_pipeline --config params.yaml upload --phase finetune --metadata-path metrics/s3_finetune_upload.json
+    deps:
+      - src/mlops_pipeline.py
+      - params.yaml
+      - models/resnet18_finetuned.pt
+    outs:
+      - metrics/s3_finetune_upload.json:
+          cache: false
+
+  compare_models:
+    cmd: python -m src.mlops_pipeline --config params.yaml compare
+    deps:
+      - src/mlops_pipeline.py
+      - params.yaml
+      - metrics/base_train.json
+      - metrics/base_test.json
+      - metrics/finetune_train.json
+      - metrics/finetune_test.json
+      - metrics/s3_base_upload.json
+      - metrics/s3_finetune_upload.json
+    metrics:
+      - metrics/comparison.json:
+          cache: false

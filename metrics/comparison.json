@@ -1,0 +1,67 @@
+{
+  "base": {
+    "train": {
+      "phase": "base",
+      "split": "train",
+      "epochs": 10,
+      "samples": 9993,
+      "device": "cuda",
+      "checkpoint_loaded": null,
+      "epoch": 10,
+      "learning_rate": 0.0001,
+      "loss": 0.07363153019309827,
+      "accuracy": 0.9725808065645952,
+      "f1": 0.9725670804965959,
+      "precision": 0.973541791942273,
+      "recall": 0.9715943188637728
+    },
+    "test": {
+      "phase": "base",
+      "split": "test",
+      "samples": 3997,
+      "device": "cuda",
+      "loss": 0.07599445262050998,
+      "accuracy": 0.9752314235676758,
+      "f1": 0.9751318764129616,
+      "precision": 0.9803030303030303,
+      "recall": 0.9700149925037481
+    }
+  },
+  "finetune": {
+    "train": {
+      "phase": "finetune",
+      "split": "train",
+      "epochs": 5,
+      "samples": 3997,
+      "device": "cuda",
+      "checkpoint_loaded": "models/from_s3/resnet18_baseline.pt",
+      "epoch": 5,
+      "learning_rate": 1e-05,
+      "loss": 0.07801181441818382,
+      "accuracy": 0.971228421315987,
+      "f1": 0.9718344354641195,
+      "precision": 0.9696969696969697,
+      "recall": 0.9739813451153657
+    },
+    "test": {
+      "phase": "finetune",
+      "split": "test",
+      "samples": 2000,
+      "device": "cuda",
+      "loss": 0.06797420951724052,
+      "accuracy": 0.978,
+      "f1": 0.9778449144008057,
+      "precision": 0.9798183652875883,
+      "recall": 0.9758793969849247
+    }
+  },
+  "delta_finetune_minus_base": {
+    "loss": -0.008020243103269459,
+    "accuracy": 0.002768576432324199,
+    "f1": 0.002713037987844058,
+    "precision": -0.0004846650154420873,
+    "recall": 0.005864404481176533
+  },
+  "best_by_test_f1": "finetune",
+  "conclusion": "Дообученная модель лучше по test F1."
+}
